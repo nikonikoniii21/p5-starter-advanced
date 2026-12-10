@@ -9,13 +9,16 @@
 
 let ballAdder = false;
 
+let speedMass = false;
+let ballsGo = true;
+let ballStroke = true;
 let menu = false;
 let colorChanger = false;
 let massChanger = 1;
 let topSpeedAll = 60;
 let pureColors = false;
 let frictionAll = 0.99;
-let alpha = 256;
+let alpha = 255;
 let torrus = false;
 let allBalls = [];
 let numBalls = 63;
@@ -27,10 +30,10 @@ let gravity = true;
 function keyPressed() {
 
   if (key === 'a') {
-    if (alpha == 256) {
-      alpha = 10;
+    if (alpha == 255) {
+      alpha = 1;
     } else {
-      alpha = 256;
+      alpha = 255;
     }
   }
 
@@ -71,6 +74,18 @@ function keyPressed() {
   if (key === '1') {
     colorChanger = !colorChanger
   }
+
+  if (key === 'e') {
+    ballStroke = !ballStroke;
+  }
+
+  if (key === 't') {
+    ballsGo = !ballsGo;
+  }
+
+  if (key === 'v') {
+    speedMass = !speedMass;
+  }
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -90,27 +105,37 @@ function setup() {
 }
 
 function draw() {
-  background(60, alpha);
-  for (let i = 0; i < numBalls; i++) {
-    allBalls[i].update();   // Calculate physics
-    allBalls[i].checkKeys(); // Check for keyboard input
-    allBalls[i].display();    // Draw the ball
-    // allBalls[i].camera();
-  }
-  if (menu) {
-     textSize(32);
-    fill('#d2d5e7');
-    text('1 - Color Changing = ' + colorChanger, 6, 32);
-    text('Q - At Mouse = ' + (keyIsDown(81)), 6, 64);
-    text('W - Max Colors = ' + pureColors, 6, 96);
-    text('R - Pos Reset = ' + (keyIsDown(82)), 6, 128);
-    text('A - Alpha = ' + alpha, 6, 160);
-    text('S - Size Reset = ' + (keyIsDown(83)), 6, 192);
+  if (ballsGo) {
+    background(60, alpha);
+    for (let i = 0; i < numBalls; i++) {
+      allBalls[i].update();   // Calculate physics
+      allBalls[i].checkKeys(); // Check for keyboard input
+      allBalls[i].display();    // Draw the ball
+      // allBalls[i].camera();
+    }
+    if (menu) {
+      textSize(32);
+      fill('#d2d5e7');
+      text('1 - Color Changing = ' + colorChanger, 6, 32);
+      text('Q - At Mouse = ' + (keyIsDown(81)), 6, 64);
+      text('W - Max Colors = ' + pureColors, 6, 96);
+      text('R - Pos Reset = ' + (keyIsDown(82)), 6, 128);
+      text('A - Alpha = ' + alpha, 6, 160);
+      text('S - Size Reset = ' + (keyIsDown(83)), 6, 192);
+      text('D - Torrus = ' + torrus, 6, 224);
+      text('F - Friction = ' + frictionAll, 6, 256);
+      text('G - Gravity = ' + gravity, 6, 288);
+      text('M - Mass Changer = ' + massChanger, 6, 320);
+      text('SPACE - Vel Reset = ' + (keyIsDown(32)), 6, 352);
+      text('E - Ball Stroke = ' + ballStroke, 6, 384);
+      text('T - Pause = ' + ballsGo, 6, 416);
+      text('C - Clear = ' + (keyIsDown(67)), 6, 448);
+      text('V - Mass Vel = ' + speedMass, 6, 480);
 
-    // \n for new line \t
-    // '#bd59a4'
+      // \n for new line \t
+      // '#bd59a4'
+    }
   }
-
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -135,7 +160,7 @@ class Ball {
   }
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
+  
   changeColors() {
     if (colorChanger) {
       if (pureColors) {
@@ -236,9 +261,11 @@ class Ball {
 
     if (keyIsDown(81)) { this.pos.x = mouseX; this.pos.y = mouseY; } // q
 
-    if (keyIsDown(82)) { this.pos.x = random(0, windowWidth); this.pos.y = random(0, windowHeight); this.changeColors(); background(60); } // use r to reset positions and colors and bg
+    if (keyIsDown(82)) { this.pos.x = random(0, windowWidth); this.pos.y = random(0, windowHeight); this.changeColors();} // use r to reset positions and colors and bg
 
     if (keyIsDown(83)) { this.r = random(15, 127) } // s to reset size
+
+    if(keyIsDown(67)) { background(60) } // c
   }
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -253,7 +280,13 @@ class Ball {
     this.vel.add(this.acc);
 
     // 2. Limit the speed so it doesn't go infinite
-    this.vel.limit(this.topSpeed);
+    if (speedMass) {
+      this.vel.limit(this.topSpeed/this.r*64)
+    } else {
+      this.vel.limit(this.topSpeed);  
+    }
+    
+
 
     // 3. Velocity changes Position
     this.pos.add(this.vel);
@@ -276,9 +309,13 @@ class Ball {
   }
 
   display() {
-    fill(this.red, this.green, this.blue);
-    noStroke();
-    ellipse(this.pos.x, this.pos.y, this.r);
+    fill(this.red, this.green, this.blue); 
+    if (ballStroke) {
+      stroke('#00000000');
+    } else {
+      stroke('#000000FF');
+    }
+    ellipse(this.pos.x, this.pos.y, this.r);  
   }
 
   // camera() {
